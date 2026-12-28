@@ -60,11 +60,10 @@ Es gibt noch keine automatischen Tests. GitHub Actions prüft bei jedem Push die
 - Mitglieder kommen rein. Andere Gruppen und Konten ohne Rollen werden abgelehnt (403).
 - Gefälschte Cookies, ein falscher `state` und Tricks mit Pfaden (`../`, versteckte Dateien, Links) führen ins Leere.
 - In den verkleinerten Kopien sind keine GPS-Daten mehr.
-
-Mehr Details, Entscheide und offene Fragen stehen in [PLAN.md](PLAN.md) (auf Englisch).
+- Das Luzi IT-Team betreibt eine Test Instanz, welche auf die hitobito Test Instanz konfiguriert ist, um OAuth zu testen.
 
 ## Lizenz
 
-[AGPL-3.0](LICENSE), wie hitobito.
+[AGPL-3.0](LICENSE)
 
 Kontakt: Luzi IT-Team, über die Issues dieses Repositorys.
