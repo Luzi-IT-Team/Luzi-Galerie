@@ -32,16 +32,16 @@ header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: private, no-store');
 
 if (!is_array($config)) {
-    fail(500, 'Die Einstellungen fehlen (galerie-privat/config.php).');
+    maintenance('Die Einstellungen fehlen (galerie-privat/config.php).');
 }
 foreach (['base_url', 'photos', 'midata_url', 'client_id', 'client_secret', 'allowed_groups'] as $key) {
     if (empty($config[$key])) {
-        fail(500, "In config.php fehlt der Wert «{$key}».");
+        maintenance("In config.php fehlt der Wert «{$key}».");
     }
 }
 $root = realpath($config['photos']);
 if ($root === false || !is_dir($root)) {
-    fail(500, 'Der Fotoordner wurde nicht gefunden. Stimmen der Pfad und open_basedir?');
+    maintenance('Der Fotoordner wurde nicht gefunden. Stimmen der Pfad und open_basedir?');
 }
 
 // ---------------------------------------------------------------- Login
@@ -526,6 +526,17 @@ function fail(int $status, string $text, bool $retry = false): never
 {
     http_response_code($status);
     page('Hinweis', $retry ? login_box($text) : '<section class="box"><p>' . h($text) . '</p></section>');
+}
+
+// Setup not finished: tell visitors, and admins what is missing
+function maintenance(string $status): never
+{
+    global $config;
+    $contact = is_array($config) ? (string)($config['contact'] ?? '') : '';
+    http_response_code(503);
+    page('Wartung', '<section class="box"><p>Die Galerie befindet sich im Wartungsmodus.'
+        . ($contact !== '' ? ' Fragen oder dringende Anmerkungen bitte an <a href="mailto:' . h($contact) . '">' . h($contact) . '</a>.' : '')
+        . '</p><p class="contact">Momentaner Status für Admins: ' . h($status) . '</p></section>');
 }
 
 function page(string $heading, string $content, bool $member = false): never

@@ -16,8 +16,8 @@ A simple, self-hosted, read-only photo gallery for a Pfadi group. It replaces Ch
 |---|---|
 | Gallery (`galerie/index.php`) | Built, tested locally |
 | Photo job (`galerie-privat/nightly.php`) | Built, tested locally with real HEIC and JPEG files |
-| MiData login | Works on galerie2 with the test instance (groups 77 and 1) |
-| Installation on Metanet | galerie2.stluzi.ch, deployed from git by Plesk |
+| MiData login | Worked on galerie2 with the test instance. galerie.stluzi.ch is set to live MiData (db.scout.ch), waiting for client ID and secret |
+| Installation on Metanet | galerie.stluzi.ch, deployed from git by Plesk. galerie2 is no longer deployed |
 | Nextcloud external storage | Done (Local, `/home/httpd/vhosts/stluzi.ch/galerie-fotos`) |
 | MiData OAuth app | Test app on pbs.puzzle.ch; live app not requested yet |
 
@@ -67,6 +67,8 @@ The login button looks like the MiData button on cloud.stluzi.ch (Nextcloud app 
 Uses the PHP extension `curl`, plus `imagick` or `gd`. Without `imagick`, `exif` is needed to rotate photos correctly.
 
 ### `galerie-privat/config.php`
+While a setting is missing or the photo folder is not found, the page shows a maintenance notice (503) with the contact address, and the problem in small text for admins.
+
 Not in git. Copy `config.example.php` to `config.php` on the server and fill it in. All settings, with comments. `nightly.php` also accepts `nightly_wait` (seconds a file must be left alone, default 600), which is not listed in the file.
 
 ### `galerie-privat/nightly.php`
@@ -80,8 +82,8 @@ Needs `imagick`. HEIC also needs an ImageMagick build that can read it. The scri
 
 ## Deploy
 
-- Test instance: `galerie2.stluzi.ch`. It moves to `galerie.stluzi.ch` later.
-- Plesk "Bereitstellen über Git" pulls this repo into `/galerie2.stluzi.ch`. The subdomain's web root is `/galerie2.stluzi.ch/galerie`, so `galerie-privat/` sits next to it and can't be reached from the web.
+- Live: `galerie.stluzi.ch` (moved from the test subdomain `galerie2.stluzi.ch` on 28 December 2026).
+- Plesk "Bereitstellen über Git" pulls this repo into `/galerie.stluzi.ch`. The subdomain's web root is `/galerie.stluzi.ch/galerie`, so `galerie-privat/` sits next to it and can't be reached from the web.
 - Photos: `/galerie-fotos` at the top level of the webspace, next to `cloud.stluzi.ch` (Nextcloud).
 - GitHub Actions runs `php -l` on every push. It does not stop the Plesk deploy.
 - A GitHub webhook tells Plesk to pull on every push to `main`.
