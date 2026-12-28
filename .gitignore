@@ -3,3 +3,5 @@ galerie-privat/config.php
 # Created on the server at runtime
 galerie-privat/cache/
 galerie-privat/nightly.lock
+# Album lists from the migration survey
+galerie-privat/migrate/
