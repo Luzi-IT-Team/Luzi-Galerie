@@ -10,6 +10,8 @@ const HEIC = ['heic', 'heif'];
 define('IMAGES', ['jpg', 'jpeg', 'png', 'webp', 'gif',
     ...(extension_loaded('imagick') && Imagick::queryFormats('HEIC') ? HEIC : [])]);
 const VIDEOS = ['mp4' => 'video/mp4', 'm4v' => 'video/mp4', 'mov' => 'video/quicktime', 'webm' => 'video/webm'];
+// Opened in a new tab, in the browser's PDF viewer
+const DOCS = ['pdf' => 'application/pdf'];
 const SIZES = ['s' => 480, 'l' => 2048];
 
 ini_set('display_errors', '0');
@@ -231,7 +233,7 @@ function contents(string $folder): array
         }
         if (is_dir("$folder/$name")) {
             $folders[] = $name;
-        } elseif (in_array(extension($name), IMAGES, true) || isset(VIDEOS[extension($name)])) {
+        } elseif (in_array(extension($name), IMAGES, true) || isset(VIDEOS[extension($name)]) || isset(DOCS[extension($name)])) {
             $media[] = $name;
         }
     }
@@ -391,7 +393,7 @@ function shrink_heic(string $file, string $target, int $max): bool
 function send_original(string $file): never
 {
     global $config;
-    $type = VIDEOS[extension($file)] ?? null;
+    $type = VIDEOS[extension($file)] ?? DOCS[extension($file)] ?? null;
     $photo = in_array(extension($file), IMAGES, true);
     if ($type === null && !($photo && !empty($config['allow_originals']))) {
         fail(404, 'Nicht gefunden.');
@@ -467,6 +469,11 @@ function show_folder(string $folder): never
     if ($media) {
         $html .= '<ul class="photos">';
         foreach ($media as $name) {
+            if (isset(DOCS[extension($name)])) {
+                $html .= '<li><a class="video doc" target="_blank" rel="noopener" href="' . link_to('o', $prefix . $name) . '">'
+                    . '<span>📄</span><small>' . h($name) . '</small></a></li>';
+                continue;
+            }
             $video = isset(VIDEOS[extension($name)]);
             $target = $video ? link_to('o', $prefix . $name) : link_to('t', $prefix . $name, '&s=l');
             $original = !$video && !empty($config['allow_originals']) ? ' data-original="' . link_to('o', $prefix . $name) . '"' : '';
@@ -556,7 +563,7 @@ dialog .save { right: 64px; top: 8px; font-size: .95rem; padding: 0 .9rem; line-
 </dialog>
 <script nonce="$nonce">
 (() => {
-  const items = [...document.querySelectorAll('.photos a')], box = document.querySelector('dialog');
+  const items = [...document.querySelectorAll('.photos a:not(.doc)')], box = document.querySelector('dialog');
   if (!items.length || !box.showModal) return;
   const q = s => box.querySelector(s), img = q('img'), video = q('video'), save = q('.save');
   let at = 0, x = null;

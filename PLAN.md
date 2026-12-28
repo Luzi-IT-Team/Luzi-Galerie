@@ -56,7 +56,7 @@ The whole gallery in one file, with no framework, database or build step. German
 |---|---|
 | `?d=path` | Show a folder |
 | `?t=path&s=s` or `s=l` | Smaller copy, 480 or 2048 px |
-| `?o=path` | Video, or original photo if `allow_originals` is on |
+| `?o=path` | Video or PDF, or original photo if `allow_originals` is on |
 | `?login=1`, `?logout=1` | Log in, log out |
 | `?code=...&state=...` | Return from MiData |
 
@@ -133,6 +133,7 @@ Needs `imagick`. HEIC also needs an ImageMagick build that can read it. The scri
 
 - No tags, albums or search. Folders do the organising.
 - Videos are sent unchanged and can contain a GPS position.
+- PDFs are listed with an icon, opened in a new tab, and sent unchanged (with their metadata). No preview image.
 - When a photo is deleted, its small copies can stay in `galerie-privat/cache/` for months. They can't be reached in the gallery. Empty the folder if someone asks for a photo to be removed.
 - Nextcloud may show old file sizes until someone opens the folder. `occ files:scan` updates them.
 - Folder covers are looked up on every page view, which may become slow with very many folders. Not measured.
