@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1200" viewBox="0 0 1800 1200">
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="11" cy="11" r="4" fill="#f5b72f"/>
+    </pattern>
+    <clipPath id="photo"><rect x="1010" y="440" width="520" height="400" rx="6"/></clipPath>
+  </defs>
+
+  <!-- background: yellow with comic dots and a burst -->
+  <rect width="1800" height="1200" fill="#ffd54a"/>
+  <rect width="1800" height="1200" fill="url(#dots)" opacity="0.6"/>
+  <g fill="#ffe58a" opacity="0.9">
+    <path d="M900 600 L-200 -100 L200 -200 Z"/>
+    <path d="M900 600 L700 -200 L1100 -200 Z"/>
+    <path d="M900 600 L1600 -200 L2000 100 Z"/>
+    <path d="M900 600 L2000 700 L2000 1100 Z"/>
+    <path d="M900 600 L1300 1400 L900 1400 Z"/>
+    <path d="M900 600 L100 1400 L-200 1100 Z"/>
+    <path d="M900 600 L-200 500 L-200 800 Z"/>
+  </g>
+
+  <g transform="rotate(-5 900 600)">
+    <!-- shadow and paper -->
+    <path d="M230 70 H1470 L1550 150 V1080 H230 Z" transform="translate(24 24)" fill="#1d1d1d" stroke="#1d1d1d" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M230 70 H1470 L1550 150 V1080 H230 Z" fill="#fffaf0" stroke="#1d1d1d" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M1470 70 V150 H1550 Z" fill="#e9dfc6" stroke="#1d1d1d" stroke-width="9" stroke-linejoin="round"/>
+
+    <!-- masthead -->
+    <line x1="290" y1="128" x2="1490" y2="128" stroke="#1d1d1d" stroke-width="5"/>
+    <text x="890" y="320" text-anchor="middle" font-family="DejaVu Serif" font-weight="bold" font-size="190"
+          textLength="1180" lengthAdjust="spacingAndGlyphs" fill="#1d1d1d">CERVELOU</text>
+    <line x1="290" y1="355" x2="1490" y2="355" stroke="#1d1d1d" stroke-width="9"/>
+    <line x1="290" y1="372" x2="1490" y2="372" stroke="#1d1d1d" stroke-width="3"/>
+    <text x="300" y="410" font-family="Barlow Condensed" font-weight="bold" font-size="30" fill="#1d1d1d">NR. 1</text>
+    <text x="890" y="410" text-anchor="middle" font-family="Barlow Condensed" font-weight="bold" font-size="30"
+          letter-spacing="4" fill="#1d1d1d">★ PFADI ST. LUZI ★</text>
+    <text x="1480" y="410" text-anchor="end" font-family="Barlow Condensed" font-weight="bold" font-size="30" fill="#1d1d1d">GRATIS</text>
+    <line x1="290" y1="428" x2="1490" y2="428" stroke="#1d1d1d" stroke-width="3"/>
+
+    <!-- headline -->
+    <text x="300" y="530" font-family="Barlow" font-weight="900" font-size="88" fill="#d63a2f">EXTRABLATT!</text>
+    <rect x="300" y="565" width="620" height="26" rx="13" fill="#1d1d1d"/>
+    <rect x="300" y="608" width="540" height="26" rx="13" fill="#1d1d1d"/>
+
+    <!-- columns of text -->
+    <g stroke="#8b8577" stroke-width="12" stroke-linecap="round">
+      <path d="M300 675 H590 M300 707 H580 M300 739 H595 M300 771 H560 M300 803 H590 M300 835 H575 M300 867 H530"/>
+      <path d="M630 675 H920 M630 707 H905 M630 739 H920 M630 771 H880 M630 803 H915 M630 835 H900 M630 867 H760"/>
+      <path d="M300 940 H590 M300 972 H570 M300 1004 H585 M300 1036 H500"/>
+      <path d="M630 940 H920 M630 972 H895 M630 1004 H910 M630 1036 H850"/>
+      <path d="M1010 900 H1530 M1010 932 H1500 M1010 964 H1520 M1010 996 H1470 M1010 1028 H1300"/>
+    </g>
+    <line x1="605" y1="665" x2="605" y2="1045" stroke="#1d1d1d" stroke-width="3"/>
+    <line x1="965" y1="440" x2="965" y2="1045" stroke="#1d1d1d" stroke-width="3"/>
+
+    <!-- front-page picture: a cervelat with a Pfadi scarf -->
+    <rect x="1010" y="440" width="520" height="400" rx="6" fill="#bfe3f2"/>
+    <g clip-path="url(#photo)">
+      <circle cx="1450" cy="520" r="45" fill="#fff3a6"/>
+      <path d="M1000 760 Q1150 700 1300 750 T1540 735 V850 H1000 Z" fill="#7cc36b"/>
+      <!-- tent in the background -->
+      <path d="M1030 770 L1085 670 L1140 770 Z" fill="#e8742c" stroke="#1d1d1d" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M1085 770 L1085 715" stroke="#1d1d1d" stroke-width="5"/>
+      <!-- campfire -->
+      <path d="M1400 845 Q1385 800 1415 770 Q1418 795 1435 800 Q1440 760 1468 740 Q1462 785 1490 800 Q1500 780 1498 768 Q1525 805 1505 845 Z" fill="#f26b0f" stroke="#1d1d1d" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M1430 845 Q1425 815 1445 800 Q1452 818 1462 822 Q1466 800 1478 790 Q1490 820 1480 845 Z" fill="#ffc21a"/>
+      <path d="M1385 838 L1520 818 M1390 818 L1515 842" stroke="#6b4423" stroke-width="14" stroke-linecap="round"/>
+      <!-- grill stick -->
+      <path d="M1040 860 L1250 690" stroke="#1d1d1d" stroke-width="22" stroke-linecap="round"/>
+      <path d="M1040 860 L1250 690" stroke="#8b5a2b" stroke-width="12" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(0 0) rotate(-7 1305 660)">
+      <!-- Züri Chräbs: both ends cut lengthwise, the flaps bent open by the fire -->
+      <g fill="#d96a45" stroke="#1d1d1d" stroke-width="7" stroke-linejoin="round">
+        <path d="M1184 634 Q1146 602 1152 554 Q1198 530 1218 566 Q1230 600 1234 628 Z"/>
+        <path d="M1180 638 Q1128 622 1094 640 Q1080 678 1116 692 Q1150 700 1182 688 Z"/>
+        <path d="M 1426 634 Q 1464 602 1458 554 Q 1412 530 1392 566 Q 1380 600 1376 628 Z"/>
+        <path d="M 1430 638 Q 1482 622 1516 640 Q 1530 678 1494 692 Q 1460 700 1428 688 Z"/>
+        <path d="M 1426 682 Q 1462 714 1470 758 Q 1440 782 1412 760 Q 1386 728 1380 694 Z"/>
+      </g>
+      <rect x="1172" y="616" width="266" height="92" rx="46" fill="#c4492a" stroke="#1d1d1d" stroke-width="8"/>
+      <path d="M1215 632 Q1290 618 1380 628" fill="none" stroke="#ec9070" stroke-width="10" stroke-linecap="round" opacity="0.85"/>
+      <!-- face -->
+      <ellipse cx="1280" cy="652" rx="16" ry="20" fill="#fff"/>
+      <ellipse cx="1330" cy="652" rx="16" ry="20" fill="#fff"/>
+      <circle cx="1285" cy="656" r="8.5" fill="#1d1d1d"/>
+      <circle cx="1335" cy="656" r="8.5" fill="#1d1d1d"/>
+      <path d="M1284 682 Q1306 700 1328 682" fill="none" stroke="#1d1d1d" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="1260" cy="680" r="8" fill="#ec9070"/>
+      <circle cx="1352" cy="680" r="8" fill="#ec9070"/>
+      <!-- yellow and orange Pfadi scarf with a leather woggle -->
+      <g transform="translate(0 -24)">
+        <path d="M1222 720 Q1305 746 1390 716 L1383 742 Q1305 772 1228 746 Z" fill="#ffc21a" stroke="#1d1d1d" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M1226 735 Q1305 760 1386 731" fill="none" stroke="#f26b0f" stroke-width="7"/>
+        <path d="M1288 750 L1262 822 L1302 806 L1324 824 L1322 752 Z" fill="#ffc21a" stroke="#1d1d1d" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M1272 806 L1302 794 L1318 808" fill="none" stroke="#f26b0f" stroke-width="8" stroke-linejoin="round"/>
+        <rect x="1287" y="741" width="36" height="22" rx="8" fill="#8b5a2b" stroke="#1d1d1d" stroke-width="5"/>
+      </g>
+    </g>
+    <rect x="1010" y="440" width="520" height="400" rx="6" fill="none" stroke="#1d1d1d" stroke-width="7"/>
+  </g>
+</svg>
