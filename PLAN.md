@@ -16,10 +16,10 @@ A simple, self-hosted, read-only photo gallery for a Pfadi group. It replaces Ch
 |---|---|
 | Gallery (`galerie/index.php`) | Built, tested locally |
 | Photo job (`galerie-privat/nightly.php`) | Built, tested locally with real HEIC and JPEG files |
-| MiData login | Tested only against a simulated MiData |
-| Installation on Metanet | Not done |
-| Nextcloud external storage | Not done |
-| MiData OAuth app | Not requested yet |
+| MiData login | Works on galerie2 with the test instance (groups 77 and 1) |
+| Installation on Metanet | galerie2.stluzi.ch, deployed from git by Plesk |
+| Nextcloud external storage | Done (Local, `/home/httpd/vhosts/stluzi.ch/galerie-fotos`) |
+| MiData OAuth app | Test app on pbs.puzzle.ch; live app not requested yet |
 
 ## Hosting limits
 
@@ -79,7 +79,11 @@ Needs `imagick`. HEIC also needs an ImageMagick build that can read it. The scri
 - Test instance: `galerie2.stluzi.ch`. It moves to `galerie.stluzi.ch` later.
 - Plesk "Bereitstellen über Git" pulls this repo into `/galerie2.stluzi.ch`. The subdomain's web root is `/galerie2.stluzi.ch/galerie`, so `galerie-privat/` sits next to it and can't be reached from the web.
 - Photos: `/galerie-fotos` at the top level of the webspace, next to `cloud.stluzi.ch` (Nextcloud).
-- GitHub Actions runs `php -l` on every push.
+- GitHub Actions runs `php -l` on every push. It does not stop the Plesk deploy.
+- A GitHub webhook tells Plesk to pull on every push to `main`.
+- Server: PHP 8.5, imagick with HEIC support, no `open_basedir`.
+- Scheduled task in Plesk: `galerie-privat/nightly.php` hourly with PHP 8.5, mode `'on'`.
+- Nextcloud needs `'files_external_allow_create_new_local' => true` for the "Local" storage.
 
 ## Decisions to keep
 
@@ -108,19 +112,18 @@ Needs `imagick`. HEIC also needs an ImageMagick build that can read it. The scri
 ## Next steps
 
 1. [x] Confirm that Nextcloud runs in the same Metanet webspace as the gallery (`cloud.stluzi.ch`).
-2. [ ] Create the subdomain with HTTPS and PHP 8.2 or newer. Turn on `imagick`.
-3. [ ] Set up the Plesk Git deploy, create `galerie-fotos/` and `galerie-privat/config.php`.
-4. [ ] In Nextcloud, turn on "External storage support" and add `galerie-fotos` as "Local", for the admin group only.
-5. [ ] Create a MiData app on the test instance and fill in `config.php`.
+2. [x] Create the subdomain with HTTPS and PHP 8.2 or newer. Turn on `imagick`.
+3. [x] Set up the Plesk Git deploy, create `galerie-fotos/` and `galerie-privat/config.php`.
+4. [x] In Nextcloud, turn on "External storage support" and add `galerie-fotos` as "Local", for the admin group only.
+5. [x] Create a MiData app on the test instance and fill in `config.php`.
 6. [ ] Test with one allowed and one other account. Check that `config.php` and the photos can't be opened directly by address.
-7. [ ] Run `nightly.php` in test mode and check the HEIC line in its output.
-8. [ ] Set up the scheduled task (suggestion: hourly) and set `nightly` to `'on'`.
+7. [x] Run `nightly.php` in test mode and check the HEIC line in its output.
+8. [x] Set up the scheduled task (suggestion: hourly) and set `nightly` to `'on'`.
 9. [ ] Request the live MiData app, then change `midata_url`, `client_id`, `client_secret` and `allowed_groups`.
 10. [ ] Move the photos over from Chevereto. Not looked into yet: albums are probably stored in its database, and old image links will stop working.
 
 ## Open questions
 
-- Does Metanet's `imagick` read HEIC? If not, set iPhones to "Most Compatible".
 - Which MiData group IDs may view? One Abteilung, or a region or Kantonalverband? For many groups, looking up subgroups automatically would be worth building.
 - Do other websites embed images from the old Chevereto?
 - Does the photo consent cover everyone in the listed groups?
