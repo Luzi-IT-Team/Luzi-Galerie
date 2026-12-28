@@ -60,6 +60,8 @@ The whole gallery in one file, with no framework, database or build step. German
 | `?login=1`, `?logout=1` | Log in, log out |
 | `?code=...&state=...` | Return from MiData |
 
+Folder order: `Cervelou` first, then the years newest first, then `Archiv`, then all other folders alphabetically (`FOLDERS_FIRST` and `FOLDERS_AFTER_YEARS` at the top of the file). A photo named `Titelbild` (any image type) is used as its folder's cover and is not listed with the photos, for example `Cervelou/Titelbild.jpg`, because that folder holds only PDFs.
+
 Uses the PHP extension `curl`, plus `imagick` or `gd`. Without `imagick`, `exif` is needed to rotate photos correctly.
 
 ### `galerie-privat/config.php`

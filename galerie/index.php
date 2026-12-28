@@ -13,6 +13,11 @@ const VIDEOS = ['mp4' => 'video/mp4', 'm4v' => 'video/mp4', 'mov' => 'video/quic
 // Opened in a new tab, in the browser's PDF viewer
 const DOCS = ['pdf' => 'application/pdf'];
 const SIZES = ['s' => 480, 'l' => 2048];
+// Folder order: these first, then years (newest first), then these, then all others alphabetically
+const FOLDERS_FIRST = ['cervelou'];
+const FOLDERS_AFTER_YEARS = ['archiv'];
+// A photo with this name (any image type) is the folder's cover and is not listed with the photos
+const COVER = 'titelbild';
 
 ini_set('display_errors', '0');
 $private = dirname(__DIR__) . '/galerie-privat';
@@ -223,33 +228,48 @@ function relative(string $real): string
     return ltrim(str_replace(DIRECTORY_SEPARATOR, '/', substr($real, strlen($root))), '/');
 }
 
-/** @return array{0: string[], 1: string[]} names of the folders and of the photos and videos */
+function folder_rank(string $name): int
+{
+    $lower = mb_strtolower($name);
+    return match (true) {
+        in_array($lower, FOLDERS_FIRST, true) => 0,
+        (bool)preg_match('/^(19|20)\d\d/', $name) => 1,
+        in_array($lower, FOLDERS_AFTER_YEARS, true) => 2,
+        default => 3,
+    };
+}
+
+/** @return array{0: string[], 1: string[], 2: ?string} folders, photos and videos, and the cover photo if there is one */
 function contents(string $folder): array
 {
     $folders = $media = [];
+    $cover = null;
     foreach (scandir($folder) ?: [] as $name) {
         if ($name[0] === '.' || is_link("$folder/$name")) {
             continue;
         }
         if (is_dir("$folder/$name")) {
             $folders[] = $name;
+        } elseif (in_array(extension($name), IMAGES, true)
+            && mb_strtolower(pathinfo($name, PATHINFO_FILENAME)) === COVER) {
+            $cover = $name;
         } elseif (in_array(extension($name), IMAGES, true) || isset(VIDEOS[extension($name)]) || isset(DOCS[extension($name)])) {
             $media[] = $name;
         }
     }
-    natcasesort($folders);
+    usort($folders, fn($a, $b) => (folder_rank($a) <=> folder_rank($b))
+        ?: (folder_rank($a) === 1 ? strnatcasecmp($b, $a) : strnatcasecmp($a, $b)));
     natcasesort($media);
-    // Years: newest first
-    if ($folders && !array_filter($folders, fn($name) => !preg_match('/^(19|20)\d\d/', $name))) {
-        $folders = array_reverse($folders);
-    }
-    return [array_values($folders), array_values($media)];
+    return [$folders, array_values($media), $cover];
 }
 
-/** First photo of a folder or its subfolders */
+/** The folder's cover photo, else the first photo of the folder or its subfolders */
 function cover(string $folder, int $depth = 0): ?string
 {
-    [$folders, $media] = contents($folder);
+    [$folders, $media, $cover] = contents($folder);
+    if ($cover !== null) {
+        return "$folder/$cover";
+    }
     foreach ($media as $name) {
         if (in_array(extension($name), IMAGES, true)) {
             return "$folder/$name";
