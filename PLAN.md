@@ -120,7 +120,18 @@ Needs `imagick`. HEIC also needs an ImageMagick build that can read it. The scri
 7. [x] Run `nightly.php` in test mode and check the HEIC line in its output.
 8. [x] Set up the scheduled task (suggestion: hourly) and set `nightly` to `'on'`.
 9. [ ] Request the live MiData app, then change `midata_url`, `client_id`, `client_secret` and `allowed_groups`.
-10. [ ] Move the photos over from Chevereto. Not looked into yet: albums are probably stored in its database, and old image links will stop working.
+10. [x] Move the photos over from Chevereto (altgalerie.stluzi.ch). Done on 28 December 2026: 4953 photos copied, see "Photo move" below. Old image links will stop working once Chevereto is switched off.
+
+## Photo move from Chevereto
+
+One-time scripts in `galerie-privat/`, run over SSH with `/opt/plesk/php/8.3/bin/php` (the SSH shell is chrooted, the webspace root is `/`).
+
+- `migrate-survey.php` reads the Chevereto database (login from its own `app/settings.php` or `app/env.php`) and writes `migrate/albums.csv` and `migrate/unassigned.csv` with a suggested year per album: the year in the album name, else the most common year taken (EXIF).
+- The decided mapping is in git: `migrate-albums.csv` (columns `year` and `folder`) and `migrate-unassigned.csv` (photos in no album, by upload year and year taken).
+- `migrate-copy.php` copies into `<year>/<album>/`, test mode unless called with `run`. It never overwrites, and remembers copied photos in `migrate/copied.csv`.
+- Decisions: the year in the album name wins over the camera date. Underscores became spaces. Photos in no album go to `<year>/Ohne Album`. Undatable things go to `Archiv/` (`1970er`, `Beach Volleyball Turnier`, `Ohne Album`). The 70th anniversary was in 2014.
+- Chevereto titles and descriptions of photos were not carried over.
+- The old gallery was only read and is unchanged.
 
 ## Open questions
 
