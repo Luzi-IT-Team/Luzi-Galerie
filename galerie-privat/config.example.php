@@ -3,6 +3,9 @@
 return [
     'title' => 'Pfadi Galerie',
 
+    // E-mail address shown on the login and error pages for people who can't get in (empty: none)
+    'contact' => 'webmaster@example.ch',
+
     // Address of the gallery, without a slash at the end
     'base_url' => 'https://galerie.example.ch',
 

@@ -159,7 +159,7 @@ function finish_login(): never
     $groups = array_map(fn($role) => (int)($role['group_id'] ?? 0), $profile['roles']);
     if (!array_intersect($groups, array_map('intval', $config['allowed_groups']))) {
         $list = implode(', ', array_unique($groups)) ?: 'keine';
-        fail(403, 'Dein MiData-Konto gehört zu keiner Gruppe, die diese Fotos sehen darf. Deine Gruppen-IDs: ' . $list, true);
+        fail(403, 'Dein MiData-Konto gehört zu keiner Gruppe, die diese Fotos sehen darf. Bitte schick den Webmastern diese Gruppen-IDs mit: ' . $list, true);
     }
     // Only the expiry time is kept: no name, e-mail or MiData token
     write_cookie('galerie', [], max(1, (int)($config['login_hours'] ?? 12)) * 3600);
@@ -491,8 +491,13 @@ function show_folder(string $folder): never
 
 function login_box(string $text, string $folder = ''): string
 {
+    global $config;
+    $contact = (string)($config['contact'] ?? '');
     return '<section class="box"><p>' . h($text) . '</p><a class="button" href="?login=1'
-        . ($folder !== '' ? h('&d=' . rawurlencode($folder)) : '') . '">Mit MiData anmelden</a></section>';
+        . ($folder !== '' ? h('&d=' . rawurlencode($folder)) : '') . '">Mit MiData anmelden</a>'
+        . ($contact !== '' ? '<p class="contact">Kein MiData-Konto oder Probleme beim Anmelden? Schreib den Webmastern: <a href="mailto:'
+            . h($contact) . '">' . h($contact) . '</a></p>' : '')
+        . '</section>';
 }
 
 function fail(int $status, string $text, bool $retry = false): never
@@ -542,6 +547,7 @@ img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .video span { font-size: 2rem; } .video small { color: var(--soft); overflow-wrap: anywhere; }
 .box { max-width: 26rem; margin: 14vh auto; text-align: center; font-size: 1.1rem; }
 .button { display: inline-block; margin-top: .5rem; padding: .7rem 1.4rem; border-radius: 6px; background: #2d6a4a; color: #fff; text-decoration: none; font-weight: 600; }
+.contact { margin-top: 2rem; color: var(--soft); font-size: .9rem; }
 .empty { color: var(--soft); }
 dialog { border: 0; padding: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: #0c0d0c; color: #eee; }
 dialog img, dialog video { position: absolute; inset: 3.5rem 0 1rem; width: 100%; height: calc(100% - 4.5rem); object-fit: contain; }
