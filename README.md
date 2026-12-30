@@ -17,7 +17,7 @@ Die Galerie nutzt OAuth 2.0 von hitobito, wie es in der [hitobito-Dokumentation]
 | Ablauf | Authorization Code mit PKCE (S256) und `state` |
 | Scope | `with_roles` |
 | Endpunkte | `/oauth/authorize`, `/oauth/token`, `/oauth/profile` (mit `X-Scope: with_roles`) |
-| Redirect-URI | `https://galerie.stluzi.ch/index.php` |
+| Redirect-URI | Die in MiData registrierte URI, exakt gleich in `redirect_uri` einzutragen (Standard: `base_url` + `/index.php`) |
 | Gelesene Felder | nur `roles[].group_id` |
 
 Die Galerie vergleicht die Gruppen-IDs der Rollen mit einer festen Liste in der Einstellungsdatei. Untergruppen sind nicht automatisch dabei, deshalb steht jede Stufe einzeln in der Liste. Die Mitgliedschaft wird nur bei der Anmeldung geprüft. Danach gilt die Anmeldung 12 Stunden.
@@ -48,7 +48,7 @@ galerie-fotos/    Fotos, in Nextcloud als externer Speicher eingebunden
 
 1. Die drei Ordner wie oben nebeneinander anlegen. Die Web-Root der Subdomain zeigt auf `galerie/`.
 2. `galerie-privat/config.example.php` nach `config.php` kopieren und ausfüllen. Alle Einstellungen sind dort beschrieben.
-3. Eine OAuth-Applikation in MiData mit dem Scope `with_roles` erstellen. Zum Testen geht das auf `https://pbs.puzzle.ch`.
+3. Eine OAuth-Applikation in MiData mit dem Scope `with_roles` erstellen. Die dort registrierte Redirect-URI muss exakt dem Wert `redirect_uri` in `config.php` entsprechen. Ohne diese Einstellung verwendet die Galerie weiterhin `base_url` + `/index.php`. Zum Testen geht das auf `https://pbs.puzzle.ch`.
 
 Benötigt die PHP-Erweiterungen `curl` und `imagick` oder `gd` (ohne `imagick` zusätzlich `exif`).
 
