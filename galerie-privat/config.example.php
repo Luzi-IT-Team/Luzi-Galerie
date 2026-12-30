@@ -9,6 +9,9 @@ return [
     // Address of the gallery, without a slash at the end
     'base_url' => 'https://galerie.example.ch',
 
+    // Must exactly match the redirect URI registered in MiData. Omit to use base_url + /index.php.
+    'redirect_uri' => 'https://galerie.example.ch',
+
     // Folder that Nextcloud writes to (outside every web folder)
     'photos' => '/home/httpd/vhosts/example.ch/galerie-fotos',
 

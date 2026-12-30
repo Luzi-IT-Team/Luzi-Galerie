@@ -39,6 +39,10 @@ foreach (['base_url', 'photos', 'midata_url', 'client_id', 'client_secret', 'all
         maintenance("In config.php fehlt der Wert «{$key}».");
     }
 }
+if (array_key_exists('redirect_uri', $config)
+    && (!is_string($config['redirect_uri']) || trim($config['redirect_uri']) === '')) {
+    maintenance('Die Einstellung «redirect_uri» in config.php ist ungültig.');
+}
 $root = realpath($config['photos']);
 if ($root === false || !is_dir($root)) {
     maintenance('Der Fotoordner wurde nicht gefunden. Stimmen der Pfad und open_basedir?');
@@ -130,7 +134,7 @@ function start_login(string $folder): never
     redirect($config['midata_url'] . '/oauth/authorize?' . http_build_query([
         'response_type' => 'code',
         'client_id' => $config['client_id'],
-        'redirect_uri' => $config['base_url'] . '/index.php',
+        'redirect_uri' => oauth_redirect_uri(),
         'scope' => 'with_roles',
         'state' => $state,
         'code_challenge' => b64(hash('sha256', $verifier, true)),
@@ -153,7 +157,7 @@ function finish_login(): never
         'grant_type' => 'authorization_code',
         'client_id' => $config['client_id'],
         'client_secret' => $config['client_secret'],
-        'redirect_uri' => $config['base_url'] . '/index.php',
+        'redirect_uri' => oauth_redirect_uri(),
         'code' => $_GET['code'],
         'code_verifier' => $login['verifier'],
     ]);
@@ -171,6 +175,12 @@ function finish_login(): never
     // Only the expiry time is kept: no name, e-mail or MiData token
     write_cookie('galerie', [], max(1, (int)($config['login_hours'] ?? 12)) * 3600);
     redirect($config['base_url'] . '/index.php' . ($login['d'] !== '' ? '?d=' . rawurlencode($login['d']) : ''));
+}
+
+function oauth_redirect_uri(): string
+{
+    global $config;
+    return $config['redirect_uri'] ?? $config['base_url'] . '/index.php';
 }
 
 function midata(string $path, ?array $post, array $headers = []): ?array
