@@ -149,7 +149,7 @@ One-time scripts, removed from the repo after the move (last present in commit `
 
 - No tags, albums or search. Folders do the organising.
 - Videos are sent unchanged and can contain a GPS position.
-- PDFs are listed with an icon, opened in a new tab, and sent unchanged (with their metadata). No preview image.
+- PDFs are listed with a preview of their first page and opened in a new tab. If PDF rendering is unavailable, a PDF icon is shown as fallback. The original is sent unchanged (with its metadata).
 - When a photo is deleted, its small copies can stay in `galerie-privat/cache/` for months. They can't be reached in the gallery. Empty the folder if someone asks for a photo to be removed.
 - Nextcloud may show old file sizes until someone opens the folder. `occ files:scan` updates them.
 - Folder covers are looked up on every page view, which may become slow with very many folders. Not measured.

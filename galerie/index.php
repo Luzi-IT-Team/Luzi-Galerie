@@ -283,7 +283,7 @@ function cover(string $folder, int $depth = 0): ?string
         return "$folder/$cover";
     }
     foreach ($media as $name) {
-        if (in_array(extension($name), IMAGES, true)) {
+        if (in_array(extension($name), IMAGES, true) || isset(DOCS[extension($name)])) {
             return "$folder/$name";
         }
     }
@@ -299,7 +299,10 @@ function cover(string $folder, int $depth = 0): ?string
 function send_image(string $file, string $size): never
 {
     global $private;
-    if (!in_array(extension($file), IMAGES, true) || !isset(SIZES[$size])) {
+    if ((!in_array(extension($file), IMAGES, true) && !isset(DOCS[extension($file)])) || !isset(SIZES[$size])) {
+        fail(404, 'Nicht gefunden.');
+    }
+    if (isset(DOCS[extension($file)]) && extension($file) !== 'pdf') {
         fail(404, 'Nicht gefunden.');
     }
     $cache = "$private/cache";
@@ -315,8 +318,10 @@ function send_image(string $file, string $size): never
             $temp = "$target." . bin2hex(random_bytes(4));
             if (!shrink($file, $temp, SIZES[$size])) {
                 @unlink($temp);
-                error_log("Galerie: cannot read image $file");
-                fail(415, 'Dieses Bild kann nicht angezeigt werden.');
+                error_log("Galerie: cannot create preview for $file");
+                fail(415, isset(DOCS[extension($file)])
+                    ? 'Dieses PDF kann nicht angezeigt werden.'
+                    : 'Dieses Bild kann nicht angezeigt werden.');
             }
             rename($temp, $target);
         }
@@ -340,6 +345,9 @@ function shrink(string $file, string $target, int $max): bool
 {
     @set_time_limit(60);
     @ini_set('memory_limit', '512M');
+    if (extension($file) === 'pdf') {
+        return shrink_pdf($file, $target, $max);
+    }
     if (in_array(extension($file), HEIC, true)) {
         return shrink_heic($file, $target, $max);
     }
@@ -409,6 +417,34 @@ function shrink_heic(string $file, string $target, int $max): bool
         $image->setIteratorIndex(0);
         $image = $image->getImage(); // already turned the right way by the HEIC decoder
         $image->transformImageColorspace(Imagick::COLORSPACE_SRGB);
+        if ($image->getImageWidth() > $max || $image->getImageHeight() > $max) {
+            $image->thumbnailImage($max, $max, true);
+        }
+        $image->stripImage();
+        $image->setImageFormat('jpeg');
+        $image->setImageCompressionQuality(82);
+        return $image->writeImage('jpeg:' . $target);
+    } catch (Throwable) {
+        return false;
+    }
+}
+
+/** Renders the first page of a PDF into a JPEG preview. */
+function shrink_pdf(string $file, string $target, int $max): bool
+{
+    if (substr((string)file_get_contents($file, false, null, 0, 1024), 0, 5) !== '%PDF-'
+        || !extension_loaded('imagick')
+        || !in_array('PDF', Imagick::queryFormats(), true)) {
+        return false;
+    }
+    try {
+        $image = new Imagick();
+        $image->setResolution(72, 72);
+        $image->readImage($file . '[0]');
+        $image->setIteratorIndex(0);
+        $image = $image->getImage();
+        $image->setBackgroundColor('white');
+        $image = $image->mergeImageLayers(Imagick::LAYERMETHOD_FLATTEN);
         if ($image->getImageWidth() > $max || $image->getImageHeight() > $max) {
             $image->thumbnailImage($max, $max, true);
         }
@@ -503,7 +539,8 @@ function show_folder(string $folder): never
         foreach ($media as $name) {
             if (isset(DOCS[extension($name)])) {
                 $html .= '<li><a class="video doc" target="_blank" rel="noopener" href="' . link_to('o', $prefix . $name) . '">'
-                    . '<span>📄</span><small>' . h($name) . '</small></a></li>';
+                    . '<img loading="lazy" alt="" src="' . link_to('t', $prefix . $name) . '">'
+                    . '<span class="pdf-fallback">📄</span><small>' . h($name) . '</small></a></li>';
                 continue;
             }
             $video = isset(VIDEOS[extension($name)]);
@@ -588,6 +625,12 @@ ul { list-style: none; margin: 0 0 2rem; padding: 0; display: grid; }
 img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .video { display: grid !important; place-content: center; text-align: center; text-decoration: none; padding: .5rem; }
 .video span { font-size: 2rem; } .video small { color: var(--soft); overflow-wrap: anywhere; }
+.doc { position: relative; display: block !important; padding: 0; text-align: left; }
+.doc img { position: absolute; inset: 0; }
+.doc .pdf-fallback { display: none; position: absolute; inset: 0; place-content: center; text-align: center; }
+.doc.preview-failed img { display: none; }
+.doc.preview-failed .pdf-fallback { display: grid; }
+.doc small { position: absolute; left: 0; right: 0; bottom: 0; padding: .35rem .5rem; background: #0009; color: #fff; overflow-wrap: anywhere; }
 .box { max-width: 26rem; margin: 14vh auto; text-align: center; font-size: 1.1rem; }
 .button { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; margin-top: .5rem; padding: 8px 12px; border-radius: 8px; background: #521d3a; color: #fff; text-decoration: none; font-weight: 600; font-size: 15px; }
 .button:hover { filter: brightness(.9); }
@@ -614,6 +657,8 @@ dialog .save { right: 64px; top: 8px; font-size: .95rem; padding: 0 .9rem; line-
 </dialog>
 <script nonce="$nonce">
 (() => {
+  document.querySelectorAll('.doc img').forEach(img =>
+    img.addEventListener('error', () => img.closest('.doc').classList.add('preview-failed')));
   const items = [...document.querySelectorAll('.photos a:not(.doc)')], box = document.querySelector('dialog');
   if (!items.length || !box.showModal) return;
   const q = s => box.querySelector(s), img = q('img'), video = q('video'), save = q('.save');
